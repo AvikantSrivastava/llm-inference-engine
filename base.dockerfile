@@ -1,4 +1,6 @@
-FROM ubuntu:22.04
+FROM ubuntu:26.04
+
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y \
     # Build utils
@@ -8,10 +10,11 @@ RUN apt-get update && apt-get install -y \
     ninja-build \
     lld \
     clang \
-    libcurl4 \
+    libcurl4t64 \
     libc6 \
     # AMD GPU drivers and Vulkan SDK utils
     mesa-vulkan-drivers \
+    vulkan-tools \
     radeontop
 
 
@@ -24,20 +27,16 @@ RUN apt-get install -y \
     vim
 
 
-# Install amd vulkan drivers
-RUN curl -L -o /tmp/amdvlk_2025.Q2.1_amd64.deb \
-    https://github.com/GPUOpen-Drivers/AMDVLK/releases/download/v-2025.Q2.1/amdvlk_2025.Q2.1_amd64.deb \
-    && apt install -y /tmp/amdvlk_2025.Q2.1_amd64.deb \
-    && rm -f /tmp/amdvlk-*.deb
-
-# Install llama.cpp
+# Install llama.cpp (prebuilt Vulkan binaries)
 RUN mkdir -p /opt/llama \
-    && curl -L -o /tmp/llama.tar.gz \
-	https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.0.0.tar.gz \
-    && tar xf /tmp/llama.tar.gz -C /opt/llama \
-    && mv /opt/llama/llama*/* /opt/llama/ \
-    && rm -rf /opt/llama/llama.cpp-* \
+    && curl -fL -o /tmp/llama.tar.gz \
+	https://github.com/unslothai/llama.cpp/releases/download/b12588-mix-c0c3de8/app-b12588-mix-c0c3de8-linux-x64-vulkan.tar.gz \
+    && tar xf /tmp/llama.tar.gz -C /opt/llama --strip-components=1 \
     && rm -f /tmp/llama.tar.gz
 
 RUN ln -s /opt/llama/llama-* /usr/local/bin/
+
+# Use only the Radeon GPU, not the llvmpipe CPU device
+ENV GGML_VK_VISIBLE_DEVICES=0
+
 ENTRYPOINT ["llama-server"]
