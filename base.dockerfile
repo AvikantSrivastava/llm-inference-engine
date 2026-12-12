@@ -30,7 +30,7 @@ RUN apt-get install -y \
 # Install llama.cpp (prebuilt Vulkan binaries)
 RUN mkdir -p /opt/llama \
     && curl -fL -o /tmp/llama.tar.gz \
-	https://github.com/unslothai/llama.cpp/releases/download/b12588-mix-c0c3de8/app-b12588-mix-c0c3de8-linux-x64-vulkan.tar.gz \
+	https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-vulkan-x64.tar.gz \
     && tar xf /tmp/llama.tar.gz -C /opt/llama --strip-components=1 \
     && rm -f /tmp/llama.tar.gz
 
